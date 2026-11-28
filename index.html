@@ -394,6 +394,7 @@ label.f input{border:1px solid var(--line);background:var(--bg);border-radius:10
         <button type="button" class="btn ghost" id="bkCopy">Copier mes données</button>
         <button type="button" class="btn ghost" id="bkShow">Coller des données</button>
       </div>
+      <label class="imp ghost-imp">Importer un fichier de sauvegarde<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain"></label>
       <div id="bkBox" hidden>
         <label class="f">Colle ici le texte copié<textarea id="bkText" rows="4" style="border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;font-size:14px;color:var(--ink);width:100%"></textarea></label>
         <div class="row" style="margin-top:8px"><button type="button" class="btn" id="bkImport">Remplacer par ces données</button></div>
@@ -1042,6 +1043,11 @@ $("bkCopy").addEventListener("click",async()=>{
   const txt=exportData();
   try{await navigator.clipboard.writeText(txt);toast("Données copiées")}
   catch(e){$("bkBox").hidden=false;$("bkText").value=txt;$("bkText").select();toast("Sélectionne le texte et copie-le")}
+});
+$("bkFile").addEventListener("change",async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  $("bkBox").hidden=false; $("bkText").value=await f.text(); bkArmed=false;
+  toast("Fichier lu : appuie sur « Remplacer par ces données »");
 });
 $("bkShow").addEventListener("click",()=>{$("bkBox").hidden=false;$("bkText").value="";$("bkText").focus()});
 let bkArmed=false;
