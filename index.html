@@ -263,8 +263,9 @@ label.f input{border:1px solid var(--line);background:var(--bg);border-radius:10
   <section class="view" id="v-home">
     <div class="hero" aria-live="polite">
       <div>
-        <div class="lbl" id="totalLabel">Ce que je touche ce mois-ci</div>
+        <div class="lbl" id="totalLabel">Mon travail du mois</div>
         <div class="big num" id="totalBig">0,00 €</div>
+        <div class="lbl" id="payInfo" style="margin-top:6px"></div>
       </div>
       <div class="mix" id="mix" aria-hidden="true"></div>
       <div class="src" id="sources"></div>
@@ -309,7 +310,7 @@ label.f input{border:1px solid var(--line);background:var(--bg);border-radius:10
   <section class="view" id="v-budget" hidden>
     <div class="panel">
       <div class="bud-sum">
-        <div><b id="bTouche">0 €</b><small>touché</small></div>
+        <div><b id="bTouche">0 €</b><small>à toucher le mois d'après</small></div>
         <div><b id="bDep">0 €</b><small id="bDepL">dépenses</small></div>
         <div><b id="bReste">0 €</b><small>reste</small></div>
       </div>
@@ -568,15 +569,17 @@ function render(){
   const rev=sumType("revenu"), dep=hasRel?RS.dep+RS.loyer:sumType("dep"), touche=net+rev, reste=touche-dep;
 
   // Accueil
-  $("totalLabel").textContent="Ce que je touche en "+monthName(viewY,viewM);
+  const nextM=monthName(viewY,viewM+1);
+  $("totalLabel").textContent="Mon travail de "+monthName(viewY,viewM);
+  $("payInfo").textContent="Payé entre le 10 et le 12 "+nextM+(revs.length?", avec la CAF du 5 "+nextM:"");
   $("totalBig").textContent=eur(touche);
   const parts=AGS.map(ag=>({c:COL[ag],v:R[ag].net})).concat(revs.map(x=>({c:"var(--rev)",v:+x.montant||0})));
   $("mix").innerHTML=touche>0?parts.filter(p=>p.v>0).map(p=>`<i style="width:${(p.v/touche*100).toFixed(2)}%;background:${p.c}"></i>`).join(""):"";
   $("sources").innerHTML=AGS.map(ag=>`<button type="button" class="src-row" data-ag="${ag}"><i class="dot" style="background:${COL[ag]}"></i>
       <b>${AG[ag].label}</b><span class="num">${eur(R[ag].net)}</span>
-      <small>${R[ag].n} jour${R[ag].n>1?"s":""} · ${hh(r2(R[ag].T.h))}</small></button>`).join("")
+      <small>${R[ag].n} jour${R[ag].n>1?"s":""} · ${hh(r2(R[ag].T.h))} · payé en ${nextM}</small></button>`).join("")
     +revs.map(x=>`<button type="button" class="src-row" data-rev="1"><i class="dot" style="background:var(--rev)"></i>
-      <b>${esc(x.nom||"Revenu")}</b><span class="num">${eur(+x.montant||0)}</span><small>revenu en plus</small></button>`).join("");
+      <b>${esc(x.nom||"Revenu")}</b><span class="num">${eur(+x.montant||0)}</span><small>versé en ${nextM}</small></button>`).join("");
   $("reste").textContent=eur(reste); $("reste").classList.toggle("neg",reste<0);
   $("resteDetail").textContent=hasRel?"après "+eur(dep)+" dépensés d'après ton relevé (au "+new Date(RS.last+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+")":"après "+eur(dep)+" de dépenses prévues ce mois-ci";
   let cum=0; for(let m=0;m<=viewM;m++) for(const ag of AGS) cum+=monthTotals(ag,viewY,m).net;
@@ -590,7 +593,7 @@ function render(){
   $("aNet").textContent=eur0(R[tab].net); $("aBrut").textContent=eur0(T.brut);
   $("aHeures").textContent=hh(Math.round(T.h*10)/10); $("aJours").textContent=R[tab].n;
   $("daysTitle").textContent=AG[tab].label+" en "+monthName(viewY,viewM);
-  $("payDate").textContent="versé vers le "+new Date(viewY,viewM+1,12).toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
+  $("payDate").textContent="payé entre le 10 et le 12 "+monthName(viewY,viewM+1);
   const box=$("days"); box.style.setProperty("--cur",COL[tab]);
   box.innerHTML=list.length?list.map(d=>{
     const g=dayGross(d,st), dt=new Date(d.date+"T12:00:00");
